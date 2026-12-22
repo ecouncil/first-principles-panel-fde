@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support costs · First principles</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#173c35;font:15px/1.5 "DM Sans",Arial,sans-serif}main{max-width:1180px;padding:24px;margin:auto}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}header strong{font: bold 19px Georgia,serif}small,.sub{color:#536961;font-size:13px}
+.hero{background:#103e35;color:#fffef2;border-radius:20px;padding:32px;display:grid;grid-template-columns:1.1fr 1fr;gap:38px;align-items:center}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em}h1{font-size:clamp(31px,4.2vw,50px);line-height:1.06;margin:12px 0 18px}h2{font-size:28px;line-height:1.16}h3{font-size:16px}
+.hero p{color:#d2e5da}.tag{font: bold 11px/1.5 monospace;letter-spacing:.12em;text-transform:uppercase;color:#547266}.hero .tag,.hero b{color:#d5f789}
+.bar,progress{display:block;width:100%;border:none;height:9px;background:#e2e8dc;border-radius:8px;overflow:hidden;accent-color:#31705a}
+.bar{height:14px;margin:6px 0 16px;background:#376056}.bar div{height:100%;background:#d5f789;border-radius:8px;transition:width .25s}#base{background:#f6f5ee;width:100%}
+nav{justify-content:flex-start;gap:4px;margin:20px 0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;font-weight:600;border:1px solid #ccd6cc;background:white;border-radius:9px;padding:10px 15px;font-size:14px}
+button:hover{border-color:#247058}button:disabled{opacity:.55;cursor:default}nav button{background:transparent;border-color:transparent}
+button[aria-pressed=true],.primary{background:#164f41;color:white}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+article{background:#fffefa;border:1px solid #dedfd4;border-radius:16px;padding:24px;min-width:0}
+article>*+*{margin-top:14px}progress{height:6px}progress::-webkit-progress-bar{background:#e2e8dc}progress::-webkit-progress-value{background:#31705a}
+details{border-top:1px solid #e1e4da;padding:14px 0;margin:0}details:first-of-type{margin-top:18px}summary{cursor:pointer;font-weight:bold}
+summary span{float:right;font-size:12px;color:#905018;background:#fff0d7;padding:2px 8px;border-radius:10px}summary .done{background:#dcf3df;color:#236044}
+details p{margin-top:10px}details label,article>label{display:block;font-size:13px;font-weight:600}
+input:not([type=checkbox]),textarea{display:block;border:1px solid #cdd7cd;background:white;border-radius:8px;padding:10px;width:100%;font-size:15px;font-weight:400;margin-top:5px}
+textarea{resize:vertical;line-height:1.5}input[type=checkbox]{accent-color:#185344;margin:0 7px 0 0;width:16px;height:16px;vertical-align:middle}
+details label{margin-top:12px}.callout{padding:16px;background:#eaf1de;border-radius:12px}.callout strong{display:block;font:28px Georgia,serif}
+#mail{height:430px}.amount{font-variant-numeric:tabular-nums}.line{border-bottom:1px solid #ddd;padding-bottom:10px}
+[hidden]{display:none!important}footer{margin:18px 0;color:#536961;font-size:13px}
+@media(max-width:820px){.grid,.hero{grid-template-columns:1fr}.hero{gap:22px;padding:23px}main{padding:14px}article{padding:18px}nav button{padding:10px 9px;font-size:13px}input:not([type=checkbox]),textarea{font-size:16px}}
+</style>
+<main>
+<header><strong>First principles</strong><small id="save">Support operations</small></header>
+<section class="hero">
+<div><div class="tag">AI support · Decision brief</div><h1>Can a chatbot halve support costs?</h1>
+<p>Start with the work a bot can resolve. Then check which paid hours or contracts can actually go away.</p></div>
+<div>
+<div class="row">Reported monthly cost <strong>$20,000</strong></div><div class="bar"><div id="base"></div></div>
+<div class="row">Target including AI <b>$10,000</b></div><div class="bar"><div style="width:50%"></div></div>
+<p><b>$10,000</b> in net savings needed each month. Feasibility is still open.</p>
+</div></section>
+<nav aria-label="Worksheet">
+<button aria-pressed="false" data-page="discover">Client questions</button>
+<button aria-pressed="false" data-page="model">Savings calculator</button>
+<button aria-pressed="true" data-page="plan">First principles</button>
+</nav>
+<section id="discover" class="grid" hidden>
+<article>
+<div class="row"><h2>What’s missing?</h2><small id="count"></small></div>
+<progress id="progress" aria-label="Questions verified"></progress>
+<p class="sub">Record the answer and its source. Mark it verified to remove that question from the follow-up.</p>
+<div id="questions"></div>
+<button id="jump">Review email ↓</button>
+</article>
+<article id="draft">
+<div class="row"><h2>Client follow-up</h2><button class="primary" id="copy">Copy email</button></div>
+<div class="row"><small id="status" role="status"></small><button id="rebuild" hidden>Refresh from questions</button></div>
+<label>Subject<input id="subject" value="Can we halve monthly support costs? A few details to confirm"></label>
+<label>Email body<textarea id="mail"></textarea></label>
+<p class="sub">Only the subject and body are copied. Private notes stay in this worksheet.</p>
+</article></section>
+<section id="model" class="grid" hidden>
+<article><div class="tag">Illustrative inputs · USD</div><h2>Which costs can change?</h2>
+<p>Use comparable monthly expenses. Include only spending that can actually be removed.</p>
+<label>Current costs you could eliminate ($/month)<input type="number" id="cut" min="0" max="20000" value="12000"></label>
+<label>New AI, support and oversight ($/month)<input type="number" id="ai" min="0" value="2000"></label>
+<label>One-time setup and training ($)<input type="number" id="setup" min="0" value="0"></label>
+<p class="sub">The starting values illustrate the target. Replace them with quotes and staffing estimates. Zero setup cost is a placeholder.</p></article>
+<article><div class="tag">Scenario results</div><h2 id="verdict" aria-live="polite"></h2>
+<div id="results"></div>
+<p class="sub">Year one assumes 12 full months at the modeled rate. Delays and ramp-up reduce savings.</p>
+</article></section>
+<section id="plan">
+<style>
+main:has(#plan:not([hidden])) .hero{padding:22px 28px}
+main:has(#plan:not([hidden])) h1{font-size:36px}
+main:has(#plan:not([hidden])) .hero p{display:none}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:20px 0}
+.node{position:relative;text-align:left;display:flex;flex-direction:column;gap:10px;padding:18px;font-weight:400;background:#fffefa;border:1px solid #ced9ce;border-top:5px solid var(--tone);border-radius:13px}
+.node:not(:last-child):after{content:'→';position:absolute;left:calc(100% + 2px);top:42%;font-size:23px;color:#427462}
+.node strong{font:26px Georgia,serif}.node b{color:var(--tone);font:600 12px monospace}.node span:last-child{margin-top:auto;font-size:12px;font-weight:bold;color:var(--tone)}
+.node[aria-current=true]{background:#fff;color:#123c33;box-shadow:0 0 0 2px var(--tone)}
+#plan .sheet{border-top:4px solid #226352}
+#plan .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+#plan label{font-size:13px;font-weight:600;display:block}
+#plan select{display:block;color:inherit;font:inherit;background:#fff;border:1px solid #cdd7cd;padding:11px;border-radius:8px;width:100%;margin-top:5px}
+#plan .record{padding:14px 0;border-top:1px solid #d5ddd2;overflow-wrap:anywhere}
+#plan .record p{white-space:pre-wrap;margin-top:6px}
+#plan .end{margin-top:16px;background:#e5efe1;padding:18px;border-radius:12px}
+#plan summary{line-height:1.8}#plan summary span{margin-left:8px}
+#plan .route{margin-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.flow{grid-template-columns:1fr;gap:23px}.node{gap:6px;padding:14px}.node:not(:last-child):after{content:'↓';top:100%;left:48%;line-height:23px}.node strong{font-size:22px}main:has(#plan:not([hidden])) .hero{padding:18px}main:has(#plan:not([hidden])) h1{font-size:28px}}
+</style>
+<div class="row"><h2>FDE field guide</h2><button id="export" class="primary">Download FDE handoff ↓</button></div>
+<p class="sub">The interactive copy includes client notes, calculator inputs and test records. Email drafts stay here.</p>
+<div class="flow" aria-label="First principles flow">
+<button class="node" style="--tone:#286049"><b>01 / GOAL</b><strong>Outcome</strong><span>Reduce monthly costs to $10,000 while meeting service standards.</span><span>Define success ↓</span></button>
+<button class="node" style="--tone:#22618a"><b>02 / EVIDENCE</b><strong>Facts</strong><span>The client reports $20,000 per month. Confirm the cost breakdown and workload.</span><span id="evidenceCount"></span></button>
+<button class="node" style="--tone:#915311"><b>03 / HYPOTHESES</b><strong>Assumptions</strong><span>Enough work is eligible, the bot is reliable, staff time falls and costs can shrink.</span><span>Inspect 4 assumptions ↓</span></button>
+<button class="node" style="--tone:#694687"><b>04 / VALIDATION</b><strong>Test</strong><span>Audit tickets, replay cases, run a controlled pilot and verify savings with finance.</span><span id="tested"></span></button>
+</div>
+<article class="sheet" id="stage0">
+<div class="row"><h2>Outcome · Agree on success</h2><small>FDE + client sponsor</small></div>
+<p>Confirm whether the client means the support payroll alone or total recurring spend. The working target includes AI, human coverage and oversight. Track one-time costs separately.</p>
+<div class="callout"><b>Decision rule</b> · At least $10,000 in monthly net savings against the reported baseline, with every agreed service and safety limit met. Recalculate the target if finance revises the baseline.</div>
+<div class="fields"><label>Client and decision owner<input data-field="sponsor" placeholder="Name and role"></label><label>FDE lead<input data-field="lead" placeholder="Person running the pilot"></label><label>Review date<input type="date" data-field="date"></label></div>
+<label>Agreed scope, deadline and approval reference<textarea data-field="scope" placeholder="Confirm comparable expenses, reporting period and target with the sponsor."></textarea></label>
+<label>Service thresholds and stop conditions<textarea data-field="limits" placeholder="Record current and acceptable CSAT, accuracy, response time, seven-day reopens and escalation limits. Name the rollback owner."></textarea></label>
+</article>
+<article class="sheet" id="stage1" hidden>
+<h2>Facts · Check the evidence</h2>
+<p><b>Reported</b> · $20,000 monthly team cost. <b>Derived</b> · A 50% reduction means $10,000 saved monthly. The calculator starts with illustrative costs.</p>
+<p class="sub">Open each source in Client questions to enter an answer and verify it. Return here to review the evidence.</p>
+<div id="sources"></div>
+</article>
+<article class="sheet" id="stage2" hidden>
+<h2>Assumptions · What could break the case?</h2>
+<p>Each claim has a corresponding test. Select a test to open its procedure and evidence record.</p>
+<div id="claims"></div>
+</article>
+<article class="sheet" id="stage3" hidden>
+<div class="row"><h2>Test · Client runbook</h2><small id="runCount"></small></div>
+<p>Run in order. Resolve a failed or inconclusive prerequisite before exposing customers to the next step. Timing below is a proposed starting point.</p>
+<div id="runs"></div>
+<div class="end"><h3 id="decision"></h3><p id="reason"></p></div>
+<label>Client decision, owner and follow-up date<textarea data-field="decisionNote" placeholder="Record the decision, remaining risks, next action and sponsor approval reference."></textarea></label>
+</article>
+<div class="route"><button id="back">← Previous</button><button class="primary" id="next"></button></div>
+</section>
+<footer>Local worksheet · Review the email before sharing. Changes are stored in this browser when available.</footer>
+</main>
+<script id="snapshot" type="application/json">{}</script>
+<script>
+const templateDoc=document.documentElement.cloneNode(true)
+const seed=templateDoc.querySelector('#snapshot')
+const snapshot=JSON.parse(seed.textContent)
+seed.textContent='{}'
+const template='<!doctype html>'+templateDoc.outerHTML
+const get = id => document.getElementById(id)
+const topics = [
+ ['Scope and timing','Does the $10,000 monthly target include software and human oversight? When should savings begin?','Confirm team-only versus all-in spend, currency, deadline and any first-year budget cap.'],
+ ['Cost breakdown','What does the $20,000 cover, and which shifts, overtime or contracts could be reduced?','Request a monthly breakdown of payroll, benefits, vendors and tools, plus minimum coverage and notice periods.'],
+ ['Ticket volume and effort','Could you share 90 days of ticket counts and handling times by topic and channel, including peak periods?','An anonymized helpdesk report is enough. Include languages, repeat contacts, escalation rates and time spent after each ticket.'],
+ ['Service standards','What are your current response times, resolution rates and satisfaction scores? Which targets must we maintain?','Collect definitions, reporting periods, reopen rates, accuracy thresholds and service commitments.'],
+ ['Human handoff','Which requests must stay with a person, and what privacy or approval rules apply?','Identify restricted data, account changes, exceptions, urgent cases, handoff owners and coverage hours.'],
+ ['Systems and budget','Which helpdesk and knowledge base do you use? Do you have any AI pricing or setup estimates?','Check article quality, integrations, usage fees, security review, maintenance, training and human quality checks.'],
+ ['Pilot ownership','Who could approve a small pilot and confirm the savings with finance?','Agree on pilot volume, start date, decision owner, rollback conditions and who will review results.']
+]
+const key = snapshot.id || 'support-discovery-1ba3-v1'
+let saved = snapshot.state || {}
+try {saved = JSON.parse(localStorage.getItem(key)) || saved} catch {}
+let edited = Boolean(saved.edited)
+const entries = topics.map(([title,question,hint],index)=>{
+ const block = document.createElement('details')
+ block.open = index===0
+ block.innerHTML = '<summary><span></span>'+title+'</summary><p>'+question+'</p><p class="sub">'+hint+'</p><label>Answer and source<textarea rows="2" placeholder="Add evidence or a report date…"></textarea></label><label><input type="checkbox">Verified with client</label>'
+ get('questions').append(block)
+ const note = block.querySelector('textarea')
+ const check = block.querySelector('input')
+ note.value = saved.entries?.[index]?.note || ''
+ check.checked = Boolean(note.value.trim() && saved.entries?.[index]?.verified)
+ note.oninput = ()=>{check.checked=false; update()}
+ check.onchange = update
+ return {note,check,question,badge:block.querySelector('span')}
+})
+const controls = ['subject','mail','cut','ai','setup']
+for (const id of controls) if (typeof saved[id]==='string') get(id).value=saved[id]
+function save(){
+ const state={edited,entries:entries.map(item=>({note:item.note.value,verified:item.check.checked}))}
+ for(const id of controls) state[id]=get(id).value
+ state.fieldwork=Object.fromEntries(fields.map(field=>[field.dataset.field,field.value]))
+ renderGuide(state.fieldwork)
+ try {
+  localStorage.setItem(key,JSON.stringify(state))
+  get('save').textContent='Saved in this browser'
+ } catch {get('save').textContent='Session only'}
+ return state
+}
+function update(){
+ for(const item of entries){
+  item.check.disabled=!item.note.value.trim()
+  item.badge.textContent=item.check.checked?'Verified':item.check.disabled?'Open':'Review'
+  item.badge.className=item.check.checked?'done':''
+ }
+ const pending=entries.filter(item=>!item.check.checked)
+ const done=entries.length-pending.length
+ get('progress').max=entries.length
+ get('progress').value=done
+ get('count').textContent=done+' of '+entries.length+' verified'
+ const lines=['Hi there,','', 'Thanks for sharing your goal of bringing monthly support costs from $20,000 to $10,000. I’d like to check how much work a chatbot could resolve and how much of that time would translate into lower spending.','']
+ if(pending.length){
+  lines.push('Could you help me confirm the following?','',...pending.map((item,i)=>(i+1)+'. '+item.question),'','Brief estimates are fine for a first pass. An anonymized report is helpful if you have one. Please leave out customer details.','')
+ } else lines.push('Thanks for confirming the details. I’ll use them to assess the costs and service requirements.','')
+ lines.push('I’ll follow up with a savings estimate and a small pilot proposal so we can test the impact on customers before making staffing decisions.','','Best,','Harshith')
+ if(!edited) get('mail').value=lines.join('\n')
+ get('status').textContent=edited?'Manual edits retained · Refresh to replace the body':pending.length+' open questions · Draft only'
+ get('rebuild').hidden=!edited
+ save()
+}
+get('mail').oninput=()=>{edited=true;update()}
+get('subject').oninput=save
+get('rebuild').onclick=()=>{
+ if(confirm('Replace your edited body with the current follow-up?')){edited=false;update()}
+}
+get('copy').onclick=async()=>{
+ const message='Subject: '+get('subject').value+'\n\n'+get('mail').value
+ try{
+  await navigator.clipboard.writeText(message)
+  get('status').textContent='Subject and body copied'
+ } catch {
+  const temp=document.createElement('textarea')
+  temp.value=message
+  get('draft').append(temp)
+  temp.select()
+  const copied=document.execCommand('copy')
+  if(copied) temp.remove()
+  else temp.onblur=()=>temp.remove()
+  get('status').textContent=copied?'Subject and body copied':'Copy the selected text below'
+ }
+}
+get('jump').onclick=()=>get('draft').scrollIntoView({block:'start'})
+for(const tab of document.querySelectorAll('nav button')){
+ tab.onclick=()=>{
+  for(const button of document.querySelectorAll('nav button')){
+   button.setAttribute('aria-pressed',button===tab)
+   get(button.dataset.page).hidden=button!==tab
+  }
+ }
+}
+const money = value=>value.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+function calculate(){
+ const inputs=['cut','ai','setup'].map(get)
+ get('results').replaceChildren()
+ if(inputs.some(input=>!input.value || !input.validity.valid || !Number.isSafeInteger(input.valueAsNumber*12))){
+  get('verdict').textContent='Enter whole, nonnegative dollars. Cuts cannot exceed $20,000.'
+  return
+ }
+ const [cut,ai,setup]=inputs.map(input=>input.valueAsNumber)
+ const net=cut-ai
+ get('verdict').textContent=net>=10000?'Monthly target met in this scenario':money(10000-net)+' short per month'
+ const rows=[['Remaining current costs',20000-cut],['New monthly costs',ai],['Total per month',20000-net],['Net monthly savings',net],['First year after setup',12*net-setup]]
+ for(const [label,value] of rows){
+  const row=document.createElement('p')
+  row.className='row line'
+  row.style.marginTop='14px'
+  row.innerHTML=label+'<b class="amount">'+money(value)+'</b>'
+  get('results').append(row)
+ }
+ const target=document.createElement('p')
+ target.className='callout'
+ target.style.marginTop='16px'
+ target.textContent=ai>10000?'AI costs alone exceed the target.':'Required monthly cuts including AI costs: '+money(10000+ai)+' ('+((10000+ai)/200).toFixed(1)+'% of current spend).'
+ get('results').append(target)
+}
+for(const id of ['cut','ai','setup']) get(id).oninput=()=>{
+ const finance=runs[3].select
+ if(finance.value==='Passed') finance.value='Running'
+ calculate()
+ save()
+}
+const procedures=[
+ {
+  name:'Workload audit',owner:'FDE + support lead',
+  claim:'Routine requests account for enough paid work to reach the target.',
+  risk:'A large ticket count may represent very few staff hours.',
+  method:'Export 90 days of anonymized tickets, deduplicate repeat contacts and group by intent, channel and language. Exclude restricted cases. Sum eligible handling and follow-up minutes by shift. Match them to paid hours and contract rates with finance.',
+  record:'Date range, total and eligible minutes, shifts, maximum removable spend and cost source',
+  pass:'Even after including expected AI costs, the upper bound on removable spend can cover $10,000 a month. If only salaried time is freed, identify exactly which future expense would change.'
+ },
+ {
+  name:'Offline replay',owner:'FDE + quality lead',
+  claim:'The bot can answer routine questions accurately and transfer sensitive cases.',
+  risk:'A plausible answer may be wrong, or a handoff may lose context.',
+  method:'Use a held-out, de-identified sample covering common topics, languages, unclear requests and restricted cases. Compare answers with approved policy. Have reviewers score correctness and verify transfers in a sandbox. Log the sample size and bot version.',
+  record:'Correct answers / reviewed cases, required and successful handoffs, critical errors and reviewer sign-off',
+  pass:'Meet the agreed accuracy threshold and route every mandatory handoff correctly. Stop on any critical error, fix it and retest on fresh cases.'
+ },
+ {
+  name:'Controlled pilot',owner:'FDE + operations lead',
+  claim:'AI reduces human minutes per resolved issue while preserving service quality.',
+  risk:'Escalations, extra review and repeat contacts may erase the time saved.',
+  method:'Obtain client approval and confirm rollback to human support. Pre-agree sample size and tolerances. Randomize eligible customers between normal support and AI with human backup. Start with two weeks and allow seven more days for reopens. Count all assigned cases, including unresolved cases and transfers. Pause immediately for safety breaches.',
+  record:'Dates, group sizes, resolution rates, human minutes including rework, CSAT, response time, reopens and uncertainty by group',
+  pass:'Human minutes per resolved issue fall, resolution and service metrics meet the agreed limits and no stop condition fires. Mark inconclusive if the sample cannot establish the agreed thresholds.'
+ },
+ {
+  name:'Financial validation',owner:'FDE + finance owner',
+  claim:'Hours saved can become at least $10,000 in recurring monthly savings after new costs.',
+  risk:'Minimum staffing, vendor commitments or AI fees may prevent savings.',
+  method:'Apply measured time savings only to eligible monthly volume. Map released hours to specific shifts, overtime or contracts the client can remove. Confirm effective dates. Enter confirmed monthly cuts, AI and oversight costs, and one-time setup in the savings calculator. Avoid double counting staff time.',
+  record:'Finance reference, confirmed cuts, provider quote, oversight costs, setup, effective date and first-year impact',
+  pass:'Finance confirms recurring cuts minus new recurring costs of at least $10,000 per month on the agreed scope. Record the first-year impact separately and reconcile against invoices after rollout.'
+ }
+]
+let stage=0
+const nodes=[...document.querySelectorAll('.node')]
+const runs=procedures.map((test,index)=>{
+ const claim=document.createElement('div')
+ claim.className='record'
+ claim.innerHTML='<h3>A'+(index+1)+' · '+test.claim+'</h3><p>'+test.risk+'</p>'
+ const go=document.createElement('button')
+ go.textContent='T'+(index+1)+' → '+test.name
+ go.style.marginTop='10px'
+ claim.append(go)
+ get('claims').append(claim)
+ const block=document.createElement('details')
+ block.open=index===0
+ block.innerHTML='<summary><span>Pending</span>T'+(index+1)+' · '+test.name+'</summary>'+
+ '<p class="sub">'+test.owner+' · Tests A'+(index+1)+'</p><p><b>Claim.</b> '+test.claim+'</p><p>'+test.method+'</p>'+
+ '<p class="callout"><b>Pass when</b> · '+test.pass+'</p>'+
+ '<div class="fields"><label>Assigned to<input data-field="owner'+index+'"></label><label>Run date<input type="date" data-field="date'+index+'"></label></div>'+
+ '<label>Observed results and evidence reference<textarea rows="4" data-field="result'+index+'" placeholder="'+test.record+'"></textarea></label>'+
+ '<label>FDE assessment<select data-field="assessment'+index+'"><option>Pending</option><option>Running</option><option>Inconclusive</option><option>Failed</option><option>Passed</option></select></label>'
+ get('runs').append(block)
+ go.onclick=()=>{
+  showStage(3,false)
+  block.open=true
+  block.scrollIntoView({block:'start'})
+ }
+ return {block,badge:block.querySelector('span'),select:block.querySelector('select')}
+})
+const fields=[...get('plan').querySelectorAll('[data-field]')]
+for(const field of fields){
+ const name=field.dataset.field
+ if(typeof saved.fieldwork?.[name]==='string') field.value=saved.fieldwork[name]
+ field.oninput=()=>{
+  const run=runs.find(item=>item.block.contains(field))
+  if(run && run.select!==field && run.select.value==='Passed' && (name.startsWith('result') || !field.value.trim())) run.select.value='Running'
+  save()
+ }
+}
+const sourceRows=entries.map((entry,index)=>{
+ const row=document.createElement('div')
+ row.className='record'
+ row.innerHTML='<div class="row"><h3>'+topics[index][0]+'</h3><button>Review source ↗</button></div><p></p>'
+ row.querySelector('button').onclick=()=>{
+  document.querySelector('[data-page="discover"]').click()
+  entry.note.closest('details').open=true
+  entry.note.focus()
+ }
+ get('sources').append(row)
+ return row.querySelector('p')
+})
+function renderGuide(data){
+ const verified=entries.filter(item=>item.check.checked).length
+ get('evidenceCount').textContent=verified+' / '+entries.length+' verified ↓'
+ entries.forEach((item,i)=>{
+  sourceRows[i].textContent=(item.check.checked?'Verified · ':item.note.value.trim()?'Unverified · ':'Open · ')+(item.note.value.trim()||item.question)
+ })
+ const results=runs.map((run,i)=>{
+  const complete=['owner','date','result'].every(field=>data[field+i]?.trim())
+  const status=run.select.value
+  const label=status==='Passed'&&!complete?'Missing evidence':status
+  run.badge.textContent=label
+  run.badge.className=label==='Passed'?'done':''
+  return label
+ })
+ const passed=results.filter(status=>status==='Passed').length
+ get('tested').textContent=passed+' / 4 passed ↓'
+ get('runCount').textContent=passed+' of 4 passed with evidence'
+ const missing=[]
+ if(!['scope','limits','lead','sponsor','date'].every(key=>data[key]?.trim())) missing.push('Complete the outcome agreement.')
+ if(verified<entries.length) missing.push('Verify the remaining client facts.')
+ if(passed<4) missing.push('Resolve open tests and record each owner, date and result.')
+ const inputs=['cut','ai','setup'].map(get)
+ if(inputs.some(input=>!input.value||!input.validity.valid||!Number.isSafeInteger(input.valueAsNumber*12))||get('cut').valueAsNumber-get('ai').valueAsNumber<10000) missing.push('Revisit the savings calculation.')
+ get('decision').textContent=results.includes('Failed')?'Stop and revise':missing.length?'Hold for evidence':'Ready for sponsor review'
+ get('reason').textContent=missing.join(' ')||'Confirm that the latest evidence still supports all four results. Record the client’s decision below.'
+}
+function showStage(number,scroll=true){
+ stage=number
+ nodes.forEach((node,index)=>{
+  node.setAttribute('aria-current',String(index===stage))
+  get('stage'+index).hidden=index!==stage
+ })
+ get('back').hidden=stage===0
+ get('next').textContent=['Review facts →','Challenge assumptions →','Open tests →','Review savings →'][stage]
+ if(scroll) get('stage'+stage).scrollIntoView({block:'start'})
+}
+nodes.forEach((node,index)=>node.onclick=()=>showStage(index))
+get('back').onclick=()=>showStage(stage-1)
+get('next').onclick=()=>{
+ if(stage<3) showStage(stage+1)
+ else {
+  document.querySelector('[data-page="model"]').click()
+  get('model').scrollIntoView()
+ }
+}
+get('export').onclick=()=>{
+ const state=save()
+ delete state.subject
+ delete state.mail
+ state.edited=false
+ const payload=JSON.stringify({id:crypto.randomUUID(),state}).replaceAll('<','\\u003c')
+ const html=template.replace('<script id="snapshot" type="application/json">{}</script' + '>',()=>'<script id="snapshot" type="application/json">'+payload+'</script' + '>')
+ const url=URL.createObjectURL(new Blob([html],{type:'text/html'}))
+ const link=document.createElement('a')
+ link.href=url
+ link.download='support-fde-handoff.html'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),10000)
+}
+showStage(0,false)
+update()
+calculate()
+</script></html>
