@@ -11,3 +11,7 @@ Start by agreeing on scope and service limits. In Client questions, enter eviden
 Use **Download FDE handoff** to save a separate interactive copy containing the current notes, scenario and test records. The generated copy omits your edited email and generates its own message. Subsequent edits stay in the recipient's browser until they export again. Share completed copies directly with the authorized team. Keep client evidence and identifiable tickets out of this template repository.
 
 The package starts with seven open questions and four pending tests. An FDE records the assessments. The dashboard checks completeness and arithmetic. The client owns the final decision.
+
+## License
+
+[MIT](LICENSE) © 2026 Harshith Vaddiparthy.
